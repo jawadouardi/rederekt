@@ -12,7 +12,7 @@ const firebaseConfig = {
     measurementId: "G-T99D2Z6292"
 };
 
-const AUTHORIZED_EMAIL = "nadiaseddiklaa@gmail.com";
+const AUTHORIZED_EMAIL = "markluismr@gmail.com";
 const SLUG_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
 
 const app = initializeApp(firebaseConfig);
