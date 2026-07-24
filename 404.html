@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rederekt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .redirect-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+            color: white;
+            padding: 40px 24px;
+        }
+        .redirect-page h1 {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+        .redirect-page p {
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 24px;
+        }
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 4px solid rgba(255,255,255,0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .btn-home {
+            display: inline-flex;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s;
+        }
+        .btn-home:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+    <div id="loading" class="redirect-page">
+        <div style="text-align:center;">
+            <div class="spinner"></div>
+            <p>Looking up link...</p>
+        </div>
+    </div>
+
+    <div id="not-found" class="redirect-page" style="display:none;">
+        <div style="text-align:center;">
+            <h1>&#128279; Link Not Found</h1>
+            <p>This link does not exist or is currently disabled.</p>
+            <a href="/" class="btn-home">Go to Home Page</a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBD5qRBfxKbKcBY7UVXZIv6uz_nP7iCLwI",
+            authDomain: "rederekt-74dce.firebaseapp.com",
+            projectId: "rederekt-74dce",
+            storageBucket: "rederekt-74dce.firebasestorage.app",
+            messagingSenderId: "376628916452",
+            appId: "1:376628916452:web:dee2964d365c4094743cf1",
+            measurementId: "G-T99D2Z6292"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const slug = window.location.pathname.replace(/^\/+|\/+$/g, '');
+
+        if (!slug) {
+            window.location.replace('/');
+        } else {
+            try {
+                const q = query(collection(db, 'redirects'), where('slug', '==', slug));
+                const snapshot = await getDocs(q);
+
+                if (snapshot.empty) {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('not-found').style.display = 'flex';
+                } else {
+                    const data = snapshot.docs[0].data();
+                    if (data.active === true) {
+                        window.location.replace(data.destinationUrl);
+                    } else {
+                        document.getElementById('loading').style.display = 'none';
+                        document.getElementById('not-found').style.display = 'flex';
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('not-found').style.display = 'flex';
+            }
+        }
+    </script>
+</body>
+</html>
